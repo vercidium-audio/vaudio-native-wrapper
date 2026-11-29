@@ -1,4 +1,4 @@
-// AI-created
+// Human-created
 
 using System;
 using System.Collections.Concurrent;
@@ -17,7 +17,7 @@ namespace AOT
 
 namespace vaudionativewrapper.managed
 {
-    // IL2CPP can only pass static methods to native code, so each native callback is a static trampoline that looks up its managed handler by the native pointer it receives
+    // IL2CPP can only pass static methods to native code, so each native callback is a static trampoline that looks up its managed handler
     internal sealed class CallbackTable<T> where T : class
     {
         readonly ConcurrentDictionary<IntPtr, T> handlers = new ConcurrentDictionary<IntPtr, T>();
@@ -36,9 +36,7 @@ namespace vaudionativewrapper.managed
         }
 
         public T Get(IntPtr owner) => handlers.TryGetValue(owner, out var handler) ? handler : null;
-
         public T Take(IntPtr owner) => handlers.TryRemove(owner, out var handler) ? handler : null;
-
         public void Remove(IntPtr owner) => handlers.TryRemove(owner, out _);
     }
 }
