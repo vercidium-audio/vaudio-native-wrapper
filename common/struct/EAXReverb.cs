@@ -15,9 +15,10 @@ namespace vaudionativewrapper
         public float materialRoughness;
 
         // Opaque list pointers - use EAXReverbResultsBindings.GetPan / GetEffectSlotGain to query per-emitter
-        IntPtr relativeEmitters;     /* Emitter keys for relativeDirections/relativeGains */
+        IntPtr relativeEmitters;     /* Emitter keys for relativeDirections/relativeGainsLF/relativeGainsHF */
         IntPtr relativeDirections;   /* Direction that reverb should be heard from, relative to each emitter with hasRelativeReverb=true. Access via vaEAXReverbGetRelativeDirection */
-        IntPtr relativeGains;        /* Gain for this reverb effect, relative to each emitter with hasRelativeReverb=true. Access via vaEAXReverbGetRelativeGain */
+        IntPtr relativeGainsLF;        /* Low-frequency gain for this reverb effect, relative to each emitter with hasRelativeReverb=true. Access via vaEAXReverbGetRelativeGain */
+        IntPtr relativeGainsHF;        /* High-frequency gain for this reverb effect, relative to each emitter with hasRelativeReverb=true. Access via vaEAXReverbGetRelativeGain */
         int relativeCount;
         int relativeCapacity;
 

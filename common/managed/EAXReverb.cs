@@ -79,9 +79,19 @@ namespace vaudionativewrapper.managed
             return null;
         }
 
-        public float? GetRelativeGain(Emitter emitter)
+        public float? GetRelativeGainLF(Emitter emitter)
         {
-            var ptr = EAXReverbResultsBindings.GetRelativeGain((IntPtr)native, emitter.native);
+            var ptr = EAXReverbResultsBindings.GetRelativeGainLF((IntPtr)native, emitter.native);
+
+            if (ptr != null)
+                return *ptr;
+
+            return null;
+        }
+
+        public float? GetRelativeGainHF(Emitter emitter)
+        {
+            var ptr = EAXReverbResultsBindings.GetRelativeGainHF((IntPtr)native, emitter.native);
 
             if (ptr != null)
                 return *ptr;
