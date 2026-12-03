@@ -506,7 +506,14 @@ namespace vaudionativewrapper.managed
         /// Contains Reverb, FMOD and other reverb properties. This object is null until this emitter casts its reverb rays for the first time.<br/>
         /// See Initialising and OnRaytracingComplete
         /// </summary>
-        public Reverb Reverb => new Reverb(EmitterBindings.GetReverb(native));
+        public Reverb Reverb
+        {
+            get
+            {
+                var reverb = EmitterBindings.GetReverb(native);
+                return reverb == null ? null : new Reverb(reverb);
+            }
+        }
 
         /// <summary>
         /// Contains the low- and high-frequency volume of ambient sounds. This object is null until this emitter casts its ambient rays for the first time, and null if neither ambient occlusion nor ambient permeation is enabled.<br/>

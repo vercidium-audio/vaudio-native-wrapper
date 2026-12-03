@@ -69,12 +69,18 @@ namespace vaudionativewrapper
 
         public float binDurationMs;
 
+        public Reverb* reverb;
+        public float totalReturnedEnergyLF;
+        public float totalReturnedEnergyHF;
+        public float totalReturnedEnergyAverage;
+        public float totalReturnedEnergy;
         public float* echogramLF;
         public float* echogramHF;
         public float* echogramAverage;
         public int echogramLength;
 
         public float maxEnergy;
-        public float totalEnergy;
+
+        public IntPtr world;
     }
 }

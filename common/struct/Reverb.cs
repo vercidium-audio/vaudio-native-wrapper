@@ -50,11 +50,11 @@ namespace vaudionativewrapper
         public float decayTimeLF;
         public float decayTimeHF;
         public float materialRoughness;
-        public float materialSmoothness;
         public float materialAbsorptionLF;
         public float materialAbsorptionHF;
+        public float materialAbsorption;
 
-        // Ignore this
-        private int internalData;
+        // Debug-only
+        private int isTempBackground;
     }
 }

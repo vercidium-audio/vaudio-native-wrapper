@@ -67,31 +67,29 @@ namespace vaudionativewrapper.managed
         public float EarlyLateMix => native->earlyLateMix;
 
         /// <summary>The percentage of energy that returned back to the emitter.</summary>
-        public float ReturnedPercent;
+        public float ReturnedPercent => native->returnedPercent;
         /// <summary>The percentage of ambient occlusion energy that reached the edge of the world.</summary>
-        public float OutsidePercent;
+        public float OutsidePercent => native->outsidePercent;
         /// <summary>
         /// The low-frequency reverberation decay time measured from the echogram.<br/>
         /// Calculated using RT20, RT30, or RT60 method depending on echogram length and room size.<br/>
-        /// Used to calculate EAX DecayTime and DecayLFRatio.
+        /// Used to calculate DecayTime and DecayLFRatio.
         /// </summary>
-        public float DecayTimeLF;
+        public float DecayTimeLF => native->decayTimeLF;
         /// <summary>
         /// The high-frequency reverberation decay time measured from the echogram.<br/>
         /// Calculated using RT20, RT30, or RT60 method depending on echogram length and room size.<br/>
-        /// Used to calculate EAX DecayTime and DecayHFRatio.
+        /// Used to calculate DecayTime and DecayHFRatio.
         /// </summary>
-        public float DecayTimeHF;
+        public float DecayTimeHF => native->decayTimeHF;
         /// <summary>The average roughness/scattering of all surfaces that all rays hit.</summary>
-        public float MaterialRoughness;
-        /// <summary>Inverse of MaterialRoughness.</summary>
-        public float MaterialSmoothness => 1.0f - MaterialRoughness;
+        public float MaterialRoughness => native->materialRoughness;
         /// <summary>The average low-frequency absorption of all surfaces that all rays hit.</summary>
-        public float MaterialAbsorptionLF;
+        public float MaterialAbsorptionLF => native->materialAbsorptionLF;
         /// <summary>The average high-frequency absorption of all surfaces that all rays hit.</summary>
-        public float MaterialAbsorptionHF;
+        public float MaterialAbsorptionHF => native->materialAbsorptionHF;
         /// <summary>The average absorption of all surfaces that all rays hit.</summary>
-        public float MaterialAbsorption => (MaterialAbsorptionLF + MaterialAbsorptionHF) / 2;
+        public float MaterialAbsorption => native->materialAbsorption;
 
         /// <summary>
         /// The direction that reverb should be heard from for the provided emitter, which must have HasRelativeReverb set to true. Returns null if no entry exists for this emitter.<br/>
