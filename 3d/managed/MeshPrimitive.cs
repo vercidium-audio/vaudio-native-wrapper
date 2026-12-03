@@ -53,13 +53,6 @@ namespace vaudionativewrapper.managed
             set => MeshPrimitiveBindings.SetTransform(native, ref value).ThrowIfError();
         }
 
-        /// <summary>The material used for transmission through this primitive's interior (depth permeation), overriding <see cref="Mesh.PermeationMaterial"/>. <see cref="MaterialType.Air"/> (default) means "use the mesh's permeation material, else this primitive's material". Flat transmission always uses the material of the triangle that was hit.</summary>
-        public MaterialType PermeationMaterial
-        {
-            get => MeshPrimitiveBindings.GetPermeationMaterial(native);
-            set => MeshPrimitiveBindings.SetPermeationMaterial(native, value).ThrowIfError();
-        }
-
         protected override VAResult DestroyNative(IntPtr native) => MeshPrimitiveBindings.Destroy(native);
 
         protected override string DebugInfo => $"material={material}, UseFlatTransmission={UseFlatTransmission}";

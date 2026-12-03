@@ -14,15 +14,10 @@ namespace vaudionativewrapper
         public static extern unsafe Vector* GetRelativeDirection(IntPtr eax, IntPtr emitter);
 
         /// <summary>
-        /// Returns a pointer to the low-frequency relative gain for the given emitter, or null if not set.
+        /// Gets the low and high frequency relative gains for the given emitter. Returns false if not set.
         /// </summary>
-        [DllImport(Constants.DLL_NAME, CallingConvention = CallingConvention.Cdecl, EntryPoint = "vaEAXReverbGetRelativeGainLF")]
-        public static extern unsafe float* GetRelativeGainLF(IntPtr eax, IntPtr emitter);
-
-        /// <summary>
-        /// Returns a pointer to the high-frequency relative gain for the given emitter, or null if not set.
-        /// </summary>
-        [DllImport(Constants.DLL_NAME, CallingConvention = CallingConvention.Cdecl, EntryPoint = "vaEAXReverbGetRelativeGainHF")]
-        public static extern unsafe float* GetRelativeGainHF(IntPtr eax, IntPtr emitter);
+        [DllImport(Constants.DLL_NAME, CallingConvention = CallingConvention.Cdecl, EntryPoint = "vaEAXReverbGetRelativeGains")]
+        [return: MarshalAs(UnmanagedType.U1)]
+        public static extern bool GetRelativeGains(IntPtr eax, IntPtr emitter, out float gainLF, out float gainHF);
     }
 }
