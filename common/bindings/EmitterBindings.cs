@@ -309,12 +309,12 @@ namespace vaudionativewrapper
         [return: MarshalAs(UnmanagedType.U1)]
         public static extern bool GetPendingRemoval(IntPtr emitter);
 
-        [DllImport(Constants.DLL_NAME, CallingConvention = CallingConvention.Cdecl, EntryPoint = "vaEmitterSetAffectsGroupedEAX")]
-        public static extern VAResult SetAffectsGroupedEAX(IntPtr emitter, bool value);
+        [DllImport(Constants.DLL_NAME, CallingConvention = CallingConvention.Cdecl, EntryPoint = "vaEmitterSetAffectsGroupedReverb")]
+        public static extern VAResult SetAffectsGroupedReverb(IntPtr emitter, bool value);
 
-        [DllImport(Constants.DLL_NAME, CallingConvention = CallingConvention.Cdecl, EntryPoint = "vaEmitterGetAffectsGroupedEAX")]
+        [DllImport(Constants.DLL_NAME, CallingConvention = CallingConvention.Cdecl, EntryPoint = "vaEmitterGetAffectsGroupedReverb")]
         [return: MarshalAs(UnmanagedType.U1)]
-        public static extern bool GetAffectsGroupedEAX(IntPtr emitter);
+        public static extern bool GetAffectsGroupedReverb(IntPtr emitter);
 
         [DllImport(Constants.DLL_NAME, CallingConvention = CallingConvention.Cdecl, EntryPoint = "vaEmitterSetSuspended")]
         public static extern VAResult SetSuspended(IntPtr emitter, bool value);
@@ -330,8 +330,8 @@ namespace vaudionativewrapper
         [return: MarshalAs(UnmanagedType.U1)]
         public static extern bool GetKeepReverbTailAlive(IntPtr emitter);
 
-        [DllImport(Constants.DLL_NAME, CallingConvention = CallingConvention.Cdecl, EntryPoint = "vaEmitterGetGroupedEAXIndex")]
-        public static extern int GetGroupedEAXIndex(IntPtr emitter);
+        [DllImport(Constants.DLL_NAME, CallingConvention = CallingConvention.Cdecl, EntryPoint = "vaEmitterGetGroupedReverbIndex")]
+        public static extern int GetGroupedReverbIndex(IntPtr emitter);
 
         [DllImport(Constants.DLL_NAME, CallingConvention = CallingConvention.Cdecl, EntryPoint = "vaEmitterGetOutsidePercent")]
         public static extern float GetOutsidePercent(IntPtr emitter);
@@ -423,11 +423,8 @@ namespace vaudionativewrapper
         [DllImport(Constants.DLL_NAME, CallingConvention = CallingConvention.Cdecl, EntryPoint = "vaEmitterGetUserData")]
         public static extern IntPtr GetUserData(IntPtr emitter);
 
-        [DllImport(Constants.DLL_NAME, CallingConvention = CallingConvention.Cdecl, EntryPoint = "vaEmitterGetProcessedReverb")]
-        public static extern unsafe ProcessedReverb* GetProcessedReverb(IntPtr emitter);
-
-        [DllImport(Constants.DLL_NAME, CallingConvention = CallingConvention.Cdecl, EntryPoint = "vaEmitterGetEAX")]
-        public static extern unsafe EAXReverb* GetEAX(IntPtr emitter);
+        [DllImport(Constants.DLL_NAME, CallingConvention = CallingConvention.Cdecl, EntryPoint = "vaEmitterGetReverb")]
+        public static extern unsafe Reverb* GetReverb(IntPtr emitter);
 
         [DllImport(Constants.DLL_NAME, CallingConvention = CallingConvention.Cdecl, EntryPoint = "vaEmitterGetAmbientFilter")]
         public static extern unsafe LowPassFilter* GetAmbientFilter(IntPtr emitter);

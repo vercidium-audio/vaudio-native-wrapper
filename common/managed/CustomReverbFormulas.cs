@@ -5,14 +5,14 @@ using System.Diagnostics;
 
 namespace vaudionativewrapper.managed
 {
-    /// <summary>Class containing functions that can be overriden to manually calculate each EAX parameter</summary>
-    public unsafe class CustomEAXFormulas
+    /// <summary>Class containing functions that can be overriden to manually calculate each reverb parameter</summary>
+    public unsafe class CustomReverbFormulas
     {
         protected float[] tempDiffusionCumulative = new float[1];
         protected float[] echogramDb = new float[1];
         protected float binDurationMs;
 
-        protected vaudionativewrapper.ProcessedReverb* processed;
+        protected vaudionativewrapper.Reverb* reverb;
         protected float totalReturnedEnergyLF;
         protected float totalReturnedEnergyHF;
         protected float totalReturnedEnergyAverage;
@@ -24,19 +24,19 @@ namespace vaudionativewrapper.managed
         protected float maxEnergy;
 
         /// <summary>Initialises the formula calculator with echogram data from a processed reverb result</summary>
-        /// <param name="processed">The processed reverb results containing material and geometry data</param>
+        /// <param name="reverb">The reverb results containing material and raytracing data</param>
         /// <param name="totalReturnedEnergyLF">Total LF energy that returned to the emitter</param>
         /// <param name="totalReturnedEnergyHF">Total HF energy that returned to the emitter</param>
         /// <param name="echogramGranularity">The duration (in milliseconds) of each entry in the echogram arrays</param>
         /// <param name="echogramLF">Low-frequency echogram energy bins</param>
         /// <param name="echogramHF">High-frequency echogram energy bins</param>
         /// <param name="echogramAverage">Average echogram energy bins used for most calculations</param>
-        public virtual void Initialise(vaudionativewrapper.ProcessedReverb* processed, float totalReturnedEnergyLF, float totalReturnedEnergyHF, float echogramGranularity, float[] echogramLF, float[] echogramHF, float[] echogramAverage)
+        public virtual void Initialise(vaudionativewrapper.Reverb* reverb, float totalReturnedEnergyLF, float totalReturnedEnergyHF, float echogramGranularity, float[] echogramLF, float[] echogramHF, float[] echogramAverage)
         {
             Debug.Assert(echogramGranularity > 0);
 
             this.binDurationMs = echogramGranularity;
-            this.processed = processed;
+            this.reverb = reverb;
             this.totalReturnedEnergyLF = totalReturnedEnergyLF;
             this.totalReturnedEnergyHF = totalReturnedEnergyHF;
             this.totalReturnedEnergyAverage = (totalReturnedEnergyLF + totalReturnedEnergyHF) / 2;
@@ -55,7 +55,7 @@ namespace vaudionativewrapper.managed
             }
         }
 
-        /// <summary>Calculates the EAX diffusion parameter based on how smoothly energy accumulates over time</summary>
+        /// <summary>Calculates diffusion based on how smoothly energy accumulates over time</summary>
         public virtual float CalculateDiffusion()
         {
             if (tempDiffusionCumulative.Length < echogramAverage.Length)
@@ -89,16 +89,16 @@ namespace vaudionativewrapper.managed
             float baseDiffusion = 1.0f - Math.Min(normalizedVariance * 10f, 1.0f);
 
             // Material roughness directly affects diffusion
-            float roughnessBonus = processed->materialRoughness * 0.3f;
+            float roughnessBonus = reverb->materialRoughness * 0.3f;
 
             // Outdoor spaces have lower diffusion (sound escapes)
-            float outdoorPenalty = processed->outsidePercent * 0.25f;
+            float outdoorPenalty = reverb->outsidePercent * 0.25f;
 
             float diffusion = baseDiffusion + roughnessBonus - outdoorPenalty;
             return diffusion;
         }
 
-        /// <summary>Calculates the EAX density parameter based on the number of energy peaks in the early echogram</summary>
+        /// <summary>Calculates density based on the number of energy peaks in the early echogram</summary>
         public virtual float CalculateDensity()
         {
             // Count significant energy peaks in the first 150ms
@@ -129,8 +129,8 @@ namespace vaudionativewrapper.managed
             float baseDensity = MathF.Max(0, peaksPerSecond - 10f) / 90f;
 
             // Calculat eextra bonuses/penalties
-            float returnedBonus = processed->returnedPercent * 0.3f;
-            float outdoorPenalty = processed->outsidePercent * 0.3f;
+            float returnedBonus = reverb->returnedPercent * 0.3f;
+            float outdoorPenalty = reverb->outsidePercent * 0.3f;
 
             float density = baseDensity + returnedBonus - outdoorPenalty;
             return density;
@@ -186,7 +186,7 @@ namespace vaudionativewrapper.managed
             float delayMs = transitionBin * binDurationMs;
 
             // Material roughness delays the transition to late reverb
-            float roughnessDelay = processed->materialRoughness * 15f; // Add up to 15ms for fully rough surfaces
+            float roughnessDelay = reverb->materialRoughness * 15f; // Add up to 15ms for fully rough surfaces
 
             delayMs += roughnessDelay;
             delayMs = MathF.Max(0f, delayMs);
@@ -282,7 +282,7 @@ namespace vaudionativewrapper.managed
         /// <summary>Calculates the level of the reverb signal, from the louder of its early reflections and late reverb in the louder frequency band, so <see cref="CalculateHighCut"/> and <see cref="CalculateLowShelfGain"/> only ever cut from it</summary>
         /// <param name="earlyLateTransitionMs">Time in milliseconds marking the boundary between early and late energy</param>
         /// <param name="referenceEnergy">Reference energy used to normalise the level</param>
-        /// <param name="gain">Overall linear gain of the reverb, i.e. EAXReverb.Gain</param>
+        /// <param name="gain">Overall linear gain of the reverb, i.e. Reverb.Gain</param>
         /// <returns>Level in decibels</returns>
         public virtual float CalculateWetLevel(float earlyLateTransitionMs, float referenceEnergy, float gain)
         {

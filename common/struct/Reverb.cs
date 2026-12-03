@@ -6,19 +6,13 @@ using System.Runtime.InteropServices;
 namespace vaudionativewrapper
 {
     [StructLayout(LayoutKind.Sequential)]
-    public struct EAXReverb
+    public struct Reverb
     {
-        public float outsidePercent;
-        public float returnedPercent;
-        public float materialAbsorptionLF;
-        public float materialAbsorptionHF;
-        public float materialRoughness;
-
-        // Opaque list pointers - use EAXReverbResultsBindings.GetPan / GetEffectSlotGain to query per-emitter
+        // Opaque list pointers - use ReverbResultsBindings.GetPan / GetEffectSlotGain to query per-emitter
         IntPtr relativeEmitters;     /* Emitter keys for relativeDirections/relativeGainsLF/relativeGainsHF */
-        IntPtr relativeDirections;   /* Direction that reverb should be heard from, relative to each emitter with hasRelativeReverb=true. Access via vaEAXReverbGetRelativeDirection */
-        IntPtr relativeGainsLF;        /* Low-frequency gain for this reverb effect, relative to each emitter with hasRelativeReverb=true. Access via vaEAXReverbGetRelativeGains */
-        IntPtr relativeGainsHF;        /* High-frequency gain for this reverb effect, relative to each emitter with hasRelativeReverb=true. Access via vaEAXReverbGetRelativeGains */
+        IntPtr relativeDirections;   /* Direction that reverb should be heard from, relative to each emitter with hasRelativeReverb=true. Access via vaReverbGetRelativeDirection */
+        IntPtr relativeGainsLF;        /* Low-frequency gain for this reverb effect, relative to each emitter with hasRelativeReverb=true. Access via vaReverbGetRelativeGains */
+        IntPtr relativeGainsHF;        /* High-frequency gain for this reverb effect, relative to each emitter with hasRelativeReverb=true. Access via vaReverbGetRelativeGains */
         int relativeCount;
         int relativeCapacity;
 
@@ -43,10 +37,22 @@ namespace vaudionativewrapper
         public float lfReference;
         public float roomRolloffFactor;
         public int decayHFLimit;
+
+        // FMOD
         public float highCut;
         public float lowShelfGain;
         public float wetLevel;
         public float earlyLateMix;
+
+        // Processed
+        public float returnedPercent;
+        public float outsidePercent;
+        public float decayTimeLF;
+        public float decayTimeHF;
+        public float materialRoughness;
+        public float materialSmoothness;
+        public float materialAbsorptionLF;
+        public float materialAbsorptionHF;
 
         // Ignore this
         private int internalData;

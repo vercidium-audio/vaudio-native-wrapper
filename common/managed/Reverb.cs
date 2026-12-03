@@ -4,12 +4,12 @@ using System;
 
 namespace vaudionativewrapper.managed
 {
-    /// <summary>EAX reverb parameters that can be directly copied to an EAX reverb effect (e.g. in OpenAL)</summary>
-    public unsafe class EAXReverb
+    /// <summary>Contains EAX, FMOD and other reverb properties</summary>
+    public unsafe class Reverb
     {
-        public vaudionativewrapper.EAXReverb* native;
+        public vaudionativewrapper.Reverb* native;
 
-        public EAXReverb(vaudionativewrapper.EAXReverb* native)
+        public Reverb(vaudionativewrapper.Reverb* native)
         {
             this.native = native;
         }
@@ -56,6 +56,7 @@ namespace vaudionativewrapper.managed
         public float RoomRolloffFactor => native->roomRolloffFactor;
         /// <summary>Whether to limit high-frequency decay time to the air absorption limit (0 or 1)</summary>
         public int DecayHFLimit => native->decayHFLimit;
+
         /// <summary>Cutoff frequency of a low-pass filter on the reverb, in Hz (20–20000). Matches FMOD's DSP_SFXREVERB.HIGHCUT</summary>
         public float HighCut => native->highCut;
         /// <summary>Gain of a low-shelf filter on the reverb at <see cref="LFReference"/>, in decibels (-36–12). Matches FMOD's DSP_SFXREVERB.LOWSHELFGAIN</summary>
@@ -65,13 +66,40 @@ namespace vaudionativewrapper.managed
         /// <summary>Blend of late reverb to early reflections, in percent (0–100). 0 is only early reflections, 100 is only late reverb. Matches FMOD's DSP_SFXREVERB.EARLYLATEMIX</summary>
         public float EarlyLateMix => native->earlyLateMix;
 
+        /// <summary>The percentage of energy that returned back to the emitter.</summary>
+        public float ReturnedPercent;
+        /// <summary>The percentage of ambient occlusion energy that reached the edge of the world.</summary>
+        public float OutsidePercent;
+        /// <summary>
+        /// The low-frequency reverberation decay time measured from the echogram.<br/>
+        /// Calculated using RT20, RT30, or RT60 method depending on echogram length and room size.<br/>
+        /// Used to calculate EAX DecayTime and DecayLFRatio.
+        /// </summary>
+        public float DecayTimeLF;
+        /// <summary>
+        /// The high-frequency reverberation decay time measured from the echogram.<br/>
+        /// Calculated using RT20, RT30, or RT60 method depending on echogram length and room size.<br/>
+        /// Used to calculate EAX DecayTime and DecayHFRatio.
+        /// </summary>
+        public float DecayTimeHF;
+        /// <summary>The average roughness/scattering of all surfaces that all rays hit.</summary>
+        public float MaterialRoughness;
+        /// <summary>Inverse of MaterialRoughness.</summary>
+        public float MaterialSmoothness => 1.0f - MaterialRoughness;
+        /// <summary>The average low-frequency absorption of all surfaces that all rays hit.</summary>
+        public float MaterialAbsorptionLF;
+        /// <summary>The average high-frequency absorption of all surfaces that all rays hit.</summary>
+        public float MaterialAbsorptionHF;
+        /// <summary>The average absorption of all surfaces that all rays hit.</summary>
+        public float MaterialAbsorption => (MaterialAbsorptionLF + MaterialAbsorptionHF) / 2;
+
         /// <summary>
         /// The direction that reverb should be heard from for the provided emitter, which must have HasRelativeReverb set to true. Returns null if no entry exists for this emitter.<br/>
         /// This is a world-space direction (in the world's CoordinateSystem), not listener space, as emitters have no orientation. Use World.ConvertWorldToListenerDirection with the listener's rotation to get a listener-space direction for EFX reflections/late reverb pan.
         /// </summary>
         public Vector? GetRelativeDirection(Emitter emitter)
         {
-            var ptr = EAXReverbResultsBindings.GetRelativeDirection((IntPtr)native, emitter.native);
+            var ptr = ReverbResultsBindings.GetRelativeDirection((IntPtr)native, emitter.native);
 
             if (ptr != null)
                 return *ptr;
@@ -81,7 +109,7 @@ namespace vaudionativewrapper.managed
 
         public bool GetRelativeGains(Emitter emitter, out float gainLF, out float gainHF)
         {
-            if (EAXReverbResultsBindings.GetRelativeGains((IntPtr)native, emitter.native, out gainLF, out gainHF))
+            if (ReverbResultsBindings.GetRelativeGains((IntPtr)native, emitter.native, out gainLF, out gainHF))
                 return true;
 
             return false;
@@ -90,19 +118,19 @@ namespace vaudionativewrapper.managed
         /// <summary>
         /// Computes a similarity score between this reverb preset and another, in the range [0, 1] where 1 means identical.
         /// </summary>
-        public float GetSimilarity(EAXReverb other) => EAXUtilsBindings.GetSimilarity(native, other.native);
+        public float GetSimilarity(Reverb other) => ReverbUtilsBindings.GetSimilarity(native, other.native);
 
         /// <summary>
         /// Gets the number of seconds this reverb's tail remains audible after the emitter stops emitting, used to delay removal from the world.
         /// maxVolume is the loudest linear volume (0-1) the emitter's dry source is ever played at (see Emitter.GetMaxVolume).
         /// </summary>
-        public float GetEffectiveTailSeconds(float maxVolume) => EAXUtilsBindings.GetEffectiveTailSeconds(native, maxVolume);
+        public float GetEffectiveTailSeconds(float maxVolume) => ReverbUtilsBindings.GetEffectiveTailSeconds(native, maxVolume);
 
         /// <summary>
         /// Finds the candidate most similar to target.
         /// Returns the best match, or null if target or candidates is null/empty.
         /// </summary>
-        public static EAXReverb FindBestMatch(EAXReverb target, EAXReverb[] candidates)
+        public static Reverb FindBestMatch(Reverb target, Reverb[] candidates)
         {
             if (target == null)
                 throw new ArgumentNullException(nameof(target));
@@ -113,13 +141,13 @@ namespace vaudionativewrapper.managed
             if (candidates.Length == 0)
                 throw new ArgumentException("candidates cannot be empty", nameof(candidates));
 
-            var nativeCandidates = stackalloc vaudionativewrapper.EAXReverb*[candidates.Length];
+            var nativeCandidates = stackalloc vaudionativewrapper.Reverb*[candidates.Length];
 
             for (int i = 0; i < candidates.Length; i++)
                 nativeCandidates[i] = candidates[i].native;
 
-            vaudionativewrapper.EAXReverb* outBest;
-            int index = EAXUtilsBindings.FindBestMatch(target.native, nativeCandidates, candidates.Length, &outBest);
+            vaudionativewrapper.Reverb* outBest;
+            int index = ReverbUtilsBindings.FindBestMatch(target.native, nativeCandidates, candidates.Length, &outBest);
 
             if (index < 0 || outBest == null)
                 return null;

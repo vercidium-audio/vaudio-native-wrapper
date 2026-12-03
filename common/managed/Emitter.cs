@@ -121,11 +121,11 @@ namespace vaudionativewrapper.managed
             set => EmitterBindings.SetSuspended(native, value).ThrowIfError();
         }
 
-        /// <summary>Whether this emitter's EAX is blended into the World.GroupedEAX list. Set this to false for listener emitters</summary>
-        public bool AffectsGroupedEAX
+        /// <summary>Whether this emitter's reverb is blended into the World.GroupeReverb list. Set this to false for listener emitters</summary>
+        public bool AffectsGroupedReverb
         {
-            get => EmitterBindings.GetAffectsGroupedEAX(native);
-            set => EmitterBindings.SetAffectsGroupedEAX(native, value).ThrowIfError();
+            get => EmitterBindings.GetAffectsGroupedReverb(native);
+            set => EmitterBindings.SetAffectsGroupedReverb(native, value).ThrowIfError();
         }
 
         /// <summary>Whether this emitter is kept alive while its reverb tail continues to play. Setting this to false while PendingRemoval is true removes the emitter on the next World.Update.</summary>
@@ -174,7 +174,7 @@ namespace vaudionativewrapper.managed
 
         /// <summary>
         /// Whether this emitter can share its rays with other nearby emitters that also have clustering enabled.<br/>
-        /// A cluster casts its reverb, ambient occlusion, ambient permeation, occlusion and permeation rays outwards from each emitter in the cluster in round robin, and each emitter shares the same reverb, EAX and ambience results.<br/>
+        /// A cluster casts its reverb, ambient occlusion, ambient permeation, occlusion and permeation rays outwards from each emitter in the cluster in round robin, and each emitter shares the same reverb and ambience results.<br/>
         /// The cluster uses the highest ray count, bounce count and MaxEchogramTime of its emitters. Its occlusion and permeation rays are cast towards the targets of every emitter in the cluster, and each emitter only gets low pass filters for its own targets.<br/>
         /// Emitters only cluster with others that are within line of sight and have the same EchogramGranularity, and never with their own targets. Emitters with OverridePositions or OverrideRayDirections set never cluster.
         /// </summary>
@@ -399,7 +399,7 @@ namespace vaudionativewrapper.managed
             set => EmitterBindings.SetAmbientPermeationEnergyCap(native, value).ThrowIfError();
         }
 
-        /// <summary>The loudest linear volume (0–1) this emitter's dry source will ever be played at by the consuming application. Used to estimate how long the emitter's reverb tail stays audible in EAXUtils.GetEffectiveTailSeconds - a quieter source reaches an inaudible reverb tail sooner.</summary>
+        /// <summary>The loudest linear volume (0–1) this emitter's dry source will ever be played at by the consuming application. Used to estimate how long the emitter's reverb tail stays audible in ReverbUtils.GetEffectiveTailSeconds - a quieter source reaches an inaudible reverb tail sooner.</summary>
         public float MaxVolume
         {
             get => EmitterBindings.GetMaxVolume(native);
@@ -503,15 +503,11 @@ namespace vaudionativewrapper.managed
 
 #region ReadOnly
         /// <summary>
-        /// Contains EAX reverb properties. This object is null until this emitter casts its reverb rays for the first time.<br/>
+        /// Contains Reverb, FMOD and other reverb properties. This object is null until this emitter casts its reverb rays for the first time.<br/>
         /// See Initialising and OnRaytracingComplete
         /// </summary>
-        public EAXReverb EAX => new EAXReverb(EmitterBindings.GetEAX(native));
-        /// <summary>
-        /// Contains data gathered by reverb rays. This object is null until this emitter casts its reverb rays for the first time.<br/>
-        /// See Initialising and OnRaytracingComplete
-        /// </summary>
-        public ProcessedReverb ProcessedReverb => new ProcessedReverb(EmitterBindings.GetProcessedReverb(native));
+        public Reverb Reverb => new Reverb(EmitterBindings.GetReverb(native));
+
         /// <summary>
         /// Contains the low- and high-frequency volume of ambient sounds. This object is null until this emitter casts its ambient rays for the first time, and null if neither ambient occlusion nor ambient permeation is enabled.<br/>
         /// See Initialising and OnRaytracingComplete
@@ -526,8 +522,8 @@ namespace vaudionativewrapper.managed
         /// If ClampPosition is false and any of the OverridePositions are outside the world bounds, this emitter is also outside the world bounds.
         /// </summary>
         public bool WithinWorldBounds => EmitterBindings.WithinWorldBounds(native);
-        /// <summary>The index of this emitter's EAX object in World.GroupedEAX</summary>
-        public int GroupedEAXIndex => EmitterBindings.GetGroupedEAXIndex(native);
+        /// <summary>The index of this emitter's reverb object in World.GroupedReverb</summary>
+        public int GroupedReverbIndex => EmitterBindings.GetGroupedReverbIndex(native);
         /// <summary>The percentage of ambient occlusion energy that reached the edge of the world.</summary>
         public float OutsidePercent => EmitterBindings.GetOutsidePercent(native);
 
@@ -701,7 +697,7 @@ namespace vaudionativewrapper.managed
 
         /// <summary>
         /// This callback is invoked once this emitter has been removed from the World and the raytracing threads no longer read it.<br/>
-        /// It's invoked inside World.Update or World.Wait once the next raytracing results are handled, inside World.RemoveEmitter if no raytracing results are pending, or inside World.Dispose. If it casts reverb rays and AffectsGroupedEAX is true, removal itself waits until its reverb tail finishes playing, and during that time PendingRemoval is set to true.<br/>
+        /// It's invoked inside World.Update or World.Wait once the next raytracing results are handled, inside World.RemoveEmitter if no raytracing results are pending, or inside World.Dispose. If it casts reverb rays and AffectsGroupedReverb is true, removal itself waits until its reverb tail finishes playing, and during that time PendingRemoval is set to true.<br/>
         /// The callback is cleared once invoked. If the emitter is re-added to the same world before then, it isn't invoked, and is kept for the next removal.
         /// </summary>
         public Action OnRemoved
