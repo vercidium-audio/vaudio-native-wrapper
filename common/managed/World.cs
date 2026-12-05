@@ -62,8 +62,8 @@ namespace vaudionativewrapper.managed
             // Native can no longer invoke this world's callbacks
             onReverbUpdatedHandlers.Remove(native);
             logHandlers.Remove(native);
-            CustomEAXFormulaHelper.Unregister(customEAXFormulasNative);
-            customEAXFormulasNative = IntPtr.Zero;
+            CustomReverbFormulaHelper.Unregister(customReverbFormulasNative);
+            customReverbFormulasNative = IntPtr.Zero;
 
             native = IntPtr.Zero;
 
@@ -294,18 +294,18 @@ namespace vaudionativewrapper.managed
         /// </summary>
         public double CompletionWorkTime => WorldBindings.GetCompletionWorkTime(native);
 
-        /// <summary>List of grouped EAX reverb properties for all emitters. Contains parameters compatible with EAX reverb effects.</summary>
-        public List<EAXReverb> GroupedEAX
+        /// <summary>List of grouped reverb, FMOD and other reverb properties for all emitters.</summary>
+        public List<Reverb> GroupedReverb
         {
             get
             {
-                List<EAXReverb> results = new List<EAXReverb>();
+                List<Reverb> results = new List<Reverb>();
 
-                var listPtr = WorldBindings.GetGroupedEAX(native);
-                var count = WorldBindings.GetCurrentGroupedEAXCount(native);
+                var listPtr = WorldBindings.GetGroupedReverb(native);
+                var count = WorldBindings.GetCurrentGroupedReverbCount(native);
 
                 for (int i = 0; i < count; i++)
-                    results.Add(new EAXReverb(listPtr[i]));
+                    results.Add(new Reverb(listPtr[i]));
 
                 return results;
             }
@@ -321,11 +321,11 @@ namespace vaudionativewrapper.managed
         /// <summary>The number of rays cast this frame.</summary>
         public int RaysCastThisFrame => WorldBindings.GetRaysCastThisFrame(native);
 
-        /// <summary>The maximum number of grouped EAX reverb properties shared across all emitters that affect grouped EAX. Higher values increase accuracy but are more expensive to run.</summary>
-        public int MaximumGroupedEAXCount
+        /// <summary>The maximum number of grouped reverb properties shared across all emitters that affect grouped reverb. Higher values increase accuracy but are more expensive to run.</summary>
+        public int MaximumGroupedReverbCount
         {
-            get => WorldBindings.GetMaximumGroupedEAXCount(native);
-            set => WorldBindings.SetMaximumGroupedEAXCount(native, value).ThrowIfError();
+            get => WorldBindings.GetMaximumGroupedReverbCount(native);
+            set => WorldBindings.SetMaximumGroupedReverbCount(native, value).ThrowIfError();
         }
 
         /// <summary>Whether occlusion rays should be affected by the world bounds material</summary>
@@ -401,25 +401,25 @@ namespace vaudionativewrapper.managed
         }
 
         // The native formulas this world owns, which native destroys when they're replaced or the world is destroyed
-        IntPtr customEAXFormulasNative;
+        IntPtr customReverbFormulasNative;
 
-        public CustomEAXFormulaCallbacks UpdateCustomEAXFormulas(managed.CustomEAXFormulas formulas)
+        public CustomReverbFormulaCallbacks UpdateCustomReverbFormulas(managed.CustomReverbFormulas formulas)
         {
-            var nativeFormulas = CustomEAXFormulasBindings.Create();
-            var callbacks = CustomEAXFormulaHelper.Register(nativeFormulas, formulas);
+            var nativeFormulas = CustomReverbFormulasBindings.Create();
+            var callbacks = CustomReverbFormulaHelper.Register(nativeFormulas, formulas);
 
             try
             {
-                WorldBindings.SetCustomEAXFormulas(native, nativeFormulas).ThrowIfError();
+                WorldBindings.SetCustomReverbFormulas(native, nativeFormulas).ThrowIfError();
             }
             catch
             {
-                CustomEAXFormulaHelper.Unregister((IntPtr)nativeFormulas);
+                CustomReverbFormulaHelper.Unregister((IntPtr)nativeFormulas);
                 throw;
             }
 
-            CustomEAXFormulaHelper.Unregister(customEAXFormulasNative);
-            customEAXFormulasNative = (IntPtr)nativeFormulas;
+            CustomReverbFormulaHelper.Unregister(customReverbFormulasNative);
+            customReverbFormulasNative = (IntPtr)nativeFormulas;
 
             return callbacks;
         }
@@ -450,7 +450,7 @@ namespace vaudionativewrapper.managed
         [AOT.MonoPInvokeCallback(typeof(LogCallbackFn))]
         static void LogNative(IntPtr world, string message) => logHandlers.Get(world)?.Invoke(message);
 
-        /// <summary>This callback is invoked after EAX reverb results are updated. This gives you a chance to update your EAX effects, so they can be applied to an emitter in its Emitter.OnRaytracingComplete callback. After this, each emitter's callbacks are invoked, and then OnRaytracingResultsHandled is invoked.</summary>
+        /// <summary>This callback is invoked after reverb results are updated. This gives you a chance to update your reverb effects, so they can be applied to an emitter in its Emitter.OnRaytracingComplete callback. After this, each emitter's callbacks are invoked, and then OnRaytracingResultsHandled is invoked.</summary>
         public Action OnReverbUpdated
         {
             set => WorldBindings.SetOnReverbUpdated(native, onReverbUpdatedHandlers.Set(native, value) ? onReverbUpdatedNativePtr : IntPtr.Zero).ThrowIfError();
