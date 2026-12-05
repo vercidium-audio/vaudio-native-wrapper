@@ -294,7 +294,7 @@ namespace vaudionativewrapper.managed
         /// </summary>
         public double CompletionWorkTime => WorldBindings.GetCompletionWorkTime(native);
 
-        /// <summary>List of grouped reverb, FMOD and other reverb properties for all emitters.</summary>
+        /// <summary>List of grouped reverb properties for all emitters.</summary>
         public List<Reverb> GroupedReverb
         {
             get
@@ -321,7 +321,7 @@ namespace vaudionativewrapper.managed
         /// <summary>The number of rays cast this frame.</summary>
         public int RaysCastThisFrame => WorldBindings.GetRaysCastThisFrame(native);
 
-        /// <summary>The maximum number of grouped reverb properties shared across all emitters that affect grouped reverb. Higher values increase accuracy but are more expensive to run.</summary>
+        /// <summary>The maximum number of grouped reverb properties shared across all emitters. Higher values increase accuracy but are more expensive to run.</summary>
         public int MaximumGroupedReverbCount
         {
             get => WorldBindings.GetMaximumGroupedReverbCount(native);

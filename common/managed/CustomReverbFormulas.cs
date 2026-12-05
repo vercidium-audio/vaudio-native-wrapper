@@ -5,7 +5,7 @@ using System.Diagnostics;
 
 namespace vaudionativewrapper.managed
 {
-    /// <summary>Class containing functions that can be overriden to manually calculate each reverb parameter</summary>
+    /// <summary>Class containing functions that can be overriden to manually calculate each reverb property</summary>
     public unsafe class CustomReverbFormulas
     {
         protected float[] tempDiffusionCumulative = new float[1];
@@ -257,9 +257,7 @@ namespace vaudionativewrapper.managed
             hf = MathF.Sqrt(totalReturnedEnergyHF / loudest);
         }
 
-        /// <summary>Calculates the cutoff frequency of a low-pass filter that attenuates the reverb at <paramref name="hfReference"/> by as much as its high frequencies were absorbed, relative to its low frequencies</summary>
-        /// <param name="hfReference">The reference frequency of the high-frequency band, in Hz</param>
-        /// <returns>Cutoff frequency in Hz, or 20000 if the high frequencies aren't quieter</returns>
+        /// <summary>Calculates the cutoff frequency of a low-pass filter that attenuates the reverb at hfReference by as much as its high frequencies were absorbed, relative to its low frequencies</summary>
         public virtual float CalculateHighCut(float hfReference)
         {
             GetRelativeBandGains(out _, out float gain);
@@ -272,18 +270,13 @@ namespace vaudionativewrapper.managed
         }
 
         /// <summary>Calculates the gain of a low-shelf filter, for how much more the reverb's low frequencies were absorbed than its high frequencies</summary>
-        /// <returns>Gain in decibels, 0 if the low frequencies aren't quieter</returns>
         public virtual float CalculateLowShelfGain()
         {
             GetRelativeBandGains(out float gain, out _);
             return GainToDecibels(gain);
         }
 
-        /// <summary>Calculates the level of the reverb signal, from the louder of its early reflections and late reverb in the louder frequency band, so <see cref="CalculateHighCut"/> and <see cref="CalculateLowShelfGain"/> only ever cut from it</summary>
-        /// <param name="earlyLateTransitionMs">Time in milliseconds marking the boundary between early and late energy</param>
-        /// <param name="referenceEnergy">Reference energy used to normalise the level</param>
-        /// <param name="gain">Overall linear gain of the reverb, i.e. Reverb.Gain</param>
-        /// <returns>Level in decibels</returns>
+        /// <summary>Calculates the level of the reverb signal, from the louder of its early reflections and late reverb in the louder frequency band, so CalculateHighCut and CalculateLowShelfGain only ever cut from it</summary>
         public virtual float CalculateWetLevel(float earlyLateTransitionMs, float referenceEnergy, float gain)
         {
             // Same fallback level as CalculateReflectionsAndLateReverbGain's late reverb
@@ -300,8 +293,6 @@ namespace vaudionativewrapper.managed
         }
 
         /// <summary>Calculates the late reverb amplitude's share of the early reflections + late reverb amplitudes. 0 is only early reflections, 100 is only late reverb</summary>
-        /// <param name="earlyLateTransitionMs">Time in milliseconds marking the boundary between early and late energy</param>
-        /// <returns>Mix in percent, or 50 if nothing returned</returns>
         public virtual float CalculateEarlyLateMix(float earlyLateTransitionMs)
         {
             GetLouderBandEarlyAndLateEnergy(earlyLateTransitionMs, out float early, out float late);

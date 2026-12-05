@@ -24,10 +24,10 @@ namespace vaudionativewrapper.managed
             owns = true;
         }
 
-        /// <summary>Create a mesh from a list of vertices, with a material per triangle</summary>
+        /// <summary>Create a mesh from a list of vertices, with a material per triangle. Triangle materials can't be changed after creation</summary>
         public Mesh(List<Vector> vertices, List<MaterialType> triangleMaterials, Vector minBounds, Vector maxBounds) : this(vertices.ToArray(), triangleMaterials.ToArray(), minBounds, maxBounds) { }
 
-        /// <summary>Create a mesh from an array or span of vertices, with a material per triangle. triangleMaterials has one entry per triangle (vertices.Length / 3). <see cref="MaterialType.Air"/> means "use the MeshPrimitive's material". Triangle materials can't be changed after creation.</summary>
+        /// <summary>Create a mesh from an array or span of vertices, with a material per triangle. Triangle materials can't be changed after creation</summary>
         public Mesh(ReadOnlySpan<Vector> vertices, ReadOnlySpan<MaterialType> triangleMaterials, Vector minBounds, Vector maxBounds)
         {
             CheckTriangleMaterialCount(vertices.Length, triangleMaterials.Length);
@@ -47,7 +47,7 @@ namespace vaudionativewrapper.managed
                 throw new ArgumentException($"Expected one material per triangle ({vertexCount / 3}), got {materialCount}");
         }
 
-        /// <summary>The material used for transmission through this mesh's interior (depth permeation), for every MeshPrimitive using it that doesn't set its own. <see cref="MaterialType.Air"/> (default) means "use the primitive's material".</summary>
+        /// <summary>The material used for permeating through this mesh's interior, for every MeshPrimitive using it. Set to MaterialType.Air (default) to use each MeshPrimitive's material. Flat transmission always uses the material of the triangle that was hit</summary>
         public MaterialType PermeationMaterial
         {
             get => MeshBindings.GetPermeationMaterial(native);

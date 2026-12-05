@@ -10,11 +10,11 @@ using VAFloat = System.Single;
 
 namespace vaudionativewrapper
 {
-    /// <summary>A 4x4 VAFloat matrix, single or double precision to match the native SDK build, laid out to match GLSL expectations</summary>
+    /// <summary>A 4x4 VAFloat matrix, single or double precision to match the native SDK build, laid out to match GLSL</summary>
     [StructLayout(LayoutKind.Sequential)]
     public struct Matrix
     {
-        /// <summary>Initializes a new matrix with all 16 elements in column-major order (each group of 4 is one column)</summary>
+        /// <summary>Initialise a new matrix with all 16 elements in column-major order (each group of 4 is one column)</summary>
         public Matrix(VAFloat m11, VAFloat m12, VAFloat m13, VAFloat m14,
                       VAFloat m21, VAFloat m22, VAFloat m23, VAFloat m24,
                       VAFloat m31, VAFloat m32, VAFloat m33, VAFloat m34,
