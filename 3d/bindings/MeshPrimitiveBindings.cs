@@ -1,4 +1,4 @@
-// Human-created
+// AI-created
 
 using System;
 using System.Runtime.InteropServices;
@@ -24,6 +24,12 @@ namespace vaudionativewrapper
 
         [DllImport(Constants.DLL_NAME, CallingConvention = CallingConvention.Cdecl, EntryPoint = "vaMeshPrimitiveSetTransform")]
         public static extern VAResult SetTransform(IntPtr primitive, ref Matrix transform);
+
+        [DllImport(Constants.DLL_NAME, CallingConvention = CallingConvention.Cdecl, EntryPoint = "vaMeshPrimitiveGetPermeationMaterial")]
+        public static extern MaterialType GetPermeationMaterial(IntPtr primitive);
+
+        [DllImport(Constants.DLL_NAME, CallingConvention = CallingConvention.Cdecl, EntryPoint = "vaMeshPrimitiveSetPermeationMaterial")]
+        public static extern VAResult SetPermeationMaterial(IntPtr primitive, MaterialType material);
 
         [DllImport(Constants.DLL_NAME, CallingConvention = CallingConvention.Cdecl, EntryPoint = "vaMeshPrimitiveGetUseFlatTransmission")]
         [return: MarshalAs(UnmanagedType.U1)]
