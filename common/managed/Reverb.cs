@@ -63,7 +63,7 @@ namespace vaudionativewrapper.managed
         public float LowShelfGain => native->lowShelfGain;
         /// <summary>Level of the reverb signal, in decibels (-80–20). HighCut and LowShelfGain only cut from it. Matches FMOD's DSP_SFXREVERB.WETLEVEL</summary>
         public float WetLevel => native->wetLevel;
-        /// <summary>Blend of late reverb to early reflections, in percent (0–100). 0 is only early reflections, 100 is only late reverb. Matches FMOD's DSP_SFXREVERB.EARLYLATEMIX</summary>
+        /// <summary>Blend of late reverb to early reflections, from 0 to 1. 0 is only early reflections, 1 is only late reverb. FMOD's DSP_SFXREVERB.EARLYLATEMIX takes it as a percent, so multiply by 100</summary>
         public float EarlyLateMix => native->earlyLateMix;
 
         /// <summary>The percentage of energy that returned back to the emitter.</summary>

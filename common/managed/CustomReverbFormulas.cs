@@ -292,7 +292,7 @@ namespace vaudionativewrapper.managed
             return GainToDecibels(gain * MathF.Sqrt(energy / referenceEnergy));
         }
 
-        /// <summary>Calculates the late reverb amplitude's share of the early reflections + late reverb amplitudes. 0 is only early reflections, 100 is only late reverb</summary>
+        /// <summary>Calculates the late reverb amplitude's share of the early reflections + late reverb amplitudes. 0 is only early reflections, 1 is only late reverb</summary>
         public virtual float CalculateEarlyLateMix(float earlyLateTransitionMs)
         {
             GetLouderBandEarlyAndLateEnergy(earlyLateTransitionMs, out float early, out float late);
@@ -302,9 +302,9 @@ namespace vaudionativewrapper.managed
             float total = earlyGain + lateGain;
 
             if (total <= 0f)
-                return 50f;
+                return 0.5f;
 
-            return lateGain / total * 100f;
+            return lateGain / total;
         }
 
         const float HIGH_CUT_MAX = 20000f;

@@ -11,8 +11,8 @@ namespace vaudionativewrapper
         // Opaque list pointers - use ReverbResultsBindings.GetPan / GetEffectSlotGain to query per-emitter
         IntPtr relativeEmitters;     /* Emitter keys for relativeDirections/relativeGainsLF/relativeGainsHF */
         IntPtr relativeDirections;   /* Direction that reverb should be heard from, relative to each emitter with hasRelativeReverb=true. Access via vaReverbGetRelativeDirection */
-        IntPtr relativeGainsLF;        /* Low-frequency gain for this reverb effect, relative to each emitter with hasRelativeReverb=true. Access via vaReverbGetRelativeGains */
-        IntPtr relativeGainsHF;        /* High-frequency gain for this reverb effect, relative to each emitter with hasRelativeReverb=true. Access via vaReverbGetRelativeGains */
+        IntPtr relativeGainsLF;      /* Low-frequency gain for this reverb effect,  relative to each emitter with hasRelativeReverb=true. Access via vaReverbGetRelativeGains */
+        IntPtr relativeGainsHF;      /* High-frequency gain for this reverb effect, relative to each emitter with hasRelativeReverb=true. Access via vaReverbGetRelativeGains */
         int relativeCount;
         int relativeCapacity;
 
