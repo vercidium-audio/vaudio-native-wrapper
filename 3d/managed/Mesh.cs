@@ -48,7 +48,7 @@ namespace vaudionativewrapper.managed
         }
 
         /// <summary>The material used for permeating through this mesh's interior, for every MeshPrimitive using it. Set to MaterialType.Air (default) to use each MeshPrimitive's material. Flat transmission always uses the material of the triangle that was hit</summary>
-        public MaterialType PermeationMaterial
+        public MaterialType permeationMaterial
         {
             get => MeshBindings.GetPermeationMaterial(native);
             set => MeshBindings.SetPermeationMaterial(native, value).ThrowIfError();

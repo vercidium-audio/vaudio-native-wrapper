@@ -47,7 +47,7 @@ namespace vaudionativewrapper.managed
         public Mesh mesh { get; }
 
         /// <summary>The material used for permeating through this primitive's mesh's interior. Changing this will affect every primitive that uses the same underlying <see cref="Mesh">. Set to MaterialType.Air (default) to use each MeshPrimitive's material</summary>
-        public MaterialType PermeationMaterial
+        public MaterialType permeationMaterial
         {
             get => MeshPrimitiveBindings.GetPermeationMaterial(native);
             set => MeshPrimitiveBindings.SetPermeationMaterial(native, value).ThrowIfError();
