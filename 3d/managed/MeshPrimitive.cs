@@ -20,10 +20,10 @@ namespace vaudionativewrapper.managed
             mesh = new Mesh(MeshPrimitiveBindings.GetMesh(native));
         }
 
-        /// <summary>Create a mesh primitive from a list of vertices, with a material per triangle (see the Mesh constructor)</summary>
+        /// <summary>Create a mesh primitive from a list of vertices, with a material per triangle</summary>
         public MeshPrimitive(MaterialType material, List<Vector> vertices, List<MaterialType> triangleMaterials, Vector minBounds, Vector maxBounds, Matrix transform) : this(material, vertices.ToArray(), triangleMaterials.ToArray(), minBounds, maxBounds, transform) { }
 
-        /// <summary>Create a mesh primitive from an array or span of vertices, with a material per triangle (see the Mesh constructor)</summary>
+        /// <summary>Create a mesh primitive from an array or span of vertices, with a material per triangle</summary>
         public MeshPrimitive(MaterialType material, ReadOnlySpan<Vector> vertices, ReadOnlySpan<MaterialType> triangleMaterials, Vector minBounds, Vector maxBounds, Matrix transform)
         {
             Mesh.CheckTriangleMaterialCount(vertices.Length, triangleMaterials.Length);
