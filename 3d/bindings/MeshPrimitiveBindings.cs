@@ -1,4 +1,4 @@
-// AI-created
+// Human-created
 
 using System;
 using System.Runtime.InteropServices;
