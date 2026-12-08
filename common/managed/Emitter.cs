@@ -9,6 +9,8 @@ using VAFloat = System.Double;
 using VAFloat = System.Single;
 #endif
 
+using GainFormulaFunc = System.Func<bool, int, int, int, float, float, float>;
+
 namespace vaudionativewrapper.managed
 {
     /// <summary>Emitters cast rays and can be discovered by other emitters</summary>
@@ -119,11 +121,11 @@ namespace vaudionativewrapper.managed
             set => EmitterBindings.SetSuspended(native, value).ThrowIfError();
         }
 
-        /// <summary>Whether this emitter's EAX is blended into the World.GroupedEAX list. Set this to false for listener emitters</summary>
-        public bool AffectsGroupedEAX
+        /// <summary>Whether this emitter's reverb is blended into the World.GroupedReverb list. Set this to false for listener emitters</summary>
+        public bool AffectsGroupedReverb
         {
-            get => EmitterBindings.GetAffectsGroupedEAX(native);
-            set => EmitterBindings.SetAffectsGroupedEAX(native, value).ThrowIfError();
+            get => EmitterBindings.GetAffectsGroupedReverb(native);
+            set => EmitterBindings.SetAffectsGroupedReverb(native, value).ThrowIfError();
         }
 
         /// <summary>Whether this emitter is kept alive while its reverb tail continues to play. Setting this to false while PendingRemoval is true removes the emitter on the next World.Update.</summary>
@@ -172,7 +174,7 @@ namespace vaudionativewrapper.managed
 
         /// <summary>
         /// Whether this emitter can share its rays with other nearby emitters that also have clustering enabled.<br/>
-        /// A cluster casts its reverb, ambient occlusion, ambient permeation, occlusion and permeation rays outwards from each emitter in the cluster in round robin, and each emitter shares the same reverb, EAX and ambience results.<br/>
+        /// A cluster casts its reverb, ambient occlusion, ambient permeation, occlusion and permeation rays outwards from each emitter in the cluster in round robin, and each emitter shares the same reverb and ambient results.<br/>
         /// The cluster uses the highest ray count, bounce count and MaxEchogramTime of its emitters. Its occlusion and permeation rays are cast towards the targets of every emitter in the cluster, and each emitter only gets low pass filters for its own targets.<br/>
         /// Emitters only cluster with others that are within line of sight and have the same EchogramGranularity, and never with their own targets. Emitters with OverridePositions or OverrideRayDirections set never cluster.
         /// </summary>
@@ -397,7 +399,7 @@ namespace vaudionativewrapper.managed
             set => EmitterBindings.SetAmbientPermeationEnergyCap(native, value).ThrowIfError();
         }
 
-        /// <summary>The loudest linear volume (0–1) this emitter's dry source will ever be played at by the consuming application. Used to estimate how long the emitter's reverb tail stays audible in EAXUtils.GetEffectiveTailSeconds - a quieter source reaches an inaudible reverb tail sooner.</summary>
+        /// <summary>The loudest linear volume (0–1) this emitter's dry source will ever be played at by the consuming application. Used to estimate how long the emitter's reverb tail stays audible in ReverbUtils.GetEffectiveTailSeconds - a quieter source reaches an inaudible reverb tail sooner.</summary>
         public float MaxVolume
         {
             get => EmitterBindings.GetMaxVolume(native);
@@ -501,15 +503,18 @@ namespace vaudionativewrapper.managed
 
 #region ReadOnly
         /// <summary>
-        /// Contains EAX reverb properties. This object is null until this emitter casts its reverb rays for the first time.<br/>
+        /// Contains EAX, FMOD and other reverb properties. This object is null until this emitter casts its reverb rays for the first time.<br/>
         /// See Initialising and OnRaytracingComplete
         /// </summary>
-        public EAXReverb EAX => new EAXReverb(EmitterBindings.GetEAX(native));
-        /// <summary>
-        /// Contains data gathered by reverb rays. This object is null until this emitter casts its reverb rays for the first time.<br/>
-        /// See Initialising and OnRaytracingComplete
-        /// </summary>
-        public ProcessedReverb ProcessedReverb => new ProcessedReverb(EmitterBindings.GetProcessedReverb(native));
+        public Reverb Reverb
+        {
+            get
+            {
+                var reverb = EmitterBindings.GetReverb(native);
+                return reverb == null ? null : new Reverb(reverb);
+            }
+        }
+
         /// <summary>
         /// Contains the low- and high-frequency volume of ambient sounds. This object is null until this emitter casts its ambient rays for the first time, and null if neither ambient occlusion nor ambient permeation is enabled.<br/>
         /// See Initialising and OnRaytracingComplete
@@ -524,8 +529,8 @@ namespace vaudionativewrapper.managed
         /// If ClampPosition is false and any of the OverridePositions are outside the world bounds, this emitter is also outside the world bounds.
         /// </summary>
         public bool WithinWorldBounds => EmitterBindings.WithinWorldBounds(native);
-        /// <summary>The index of this emitter's EAX object in World.GroupedEAX</summary>
-        public int GroupedEAXIndex => EmitterBindings.GetGroupedEAXIndex(native);
+        /// <summary>The index of this emitter's reverb object in World.GroupedReverb</summary>
+        public int GroupedReverbIndex => EmitterBindings.GetGroupedReverbIndex(native);
         /// <summary>The percentage of ambient occlusion energy that reached the edge of the world.</summary>
         public float OutsidePercent => EmitterBindings.GetOutsidePercent(native);
 
@@ -593,6 +598,8 @@ namespace vaudionativewrapper.managed
         static readonly CallbackTable<Action<VisualisationData[]>> visualisationHandlers = new CallbackTable<Action<VisualisationData[]>>();
         static readonly CallbackTable<Action<string>> logHandlers = new CallbackTable<Action<string>>();
         static readonly CallbackTable<Action<string>> logErrorHandlers = new CallbackTable<Action<string>>();
+        static readonly CallbackTable<GainFormulaFunc> gainFormulaHandlers = new CallbackTable<GainFormulaFunc>();
+        static readonly CallbackTable<GainFormulaFunc> ambientGainFormulaHandlers = new CallbackTable<GainFormulaFunc>();
 
         static readonly OnRaytracingCompleteFn onRaytracingCompleteNative = OnRaytracingCompleteNative;
         static readonly OnRaytracedByAnotherEmitterFn onRaytracedByAnotherEmitterNative = OnRaytracedByAnotherEmitterNative;
@@ -600,6 +607,8 @@ namespace vaudionativewrapper.managed
         static readonly VisualisationCallbackFn visualisationNative = VisualisationNative;
         static readonly LogCallbackFn logNative = LogNative;
         static readonly LogCallbackFn logErrorNative = LogErrorNative;
+        static readonly GainFormulaDelegate gainFormulaNative = GainFormulaNative;
+        static readonly GainFormulaDelegate ambientGainFormulaNative = AmbientGainFormulaNative;
 
         [AOT.MonoPInvokeCallback(typeof(OnRaytracingCompleteFn))]
         static void OnRaytracingCompleteNative(IntPtr emitter) => onRaytracingCompleteHandlers.Get(emitter)?.Invoke();
@@ -633,6 +642,15 @@ namespace vaudionativewrapper.managed
         [AOT.MonoPInvokeCallback(typeof(LogCallbackFn))]
         static void LogErrorNative(IntPtr emitter, string message) => logErrorHandlers.Get(emitter)?.Invoke(message);
 
+        // Invoked on the raytracing threads. The handler is only missing if native raced a clear, so fall back to full volume
+        [AOT.MonoPInvokeCallback(typeof(GainFormulaDelegate))]
+        static float GainFormulaNative(IntPtr emitter, bool lowFrequency, int occlusionRayCount, int permeationRayCount, int permeationBounceCount, float occlusionEnergy, float permeationEnergy) =>
+            gainFormulaHandlers.Get(emitter)?.Invoke(lowFrequency, occlusionRayCount, permeationRayCount, permeationBounceCount, occlusionEnergy, permeationEnergy) ?? 1;
+
+        [AOT.MonoPInvokeCallback(typeof(GainFormulaDelegate))]
+        static float AmbientGainFormulaNative(IntPtr emitter, bool lowFrequency, int occlusionRayCount, int permeationRayCount, int permeationBounceCount, float occlusionEnergy, float permeationEnergy) =>
+            ambientGainFormulaHandlers.Get(emitter)?.Invoke(lowFrequency, occlusionRayCount, permeationRayCount, permeationBounceCount, occlusionEnergy, permeationEnergy) ?? 1;
+
         // Native can no longer invoke this emitter's callbacks
         static void RemoveCallbacks(IntPtr emitter)
         {
@@ -642,10 +660,32 @@ namespace vaudionativewrapper.managed
             visualisationHandlers.Remove(emitter);
             logHandlers.Remove(emitter);
             logErrorHandlers.Remove(emitter);
+            gainFormulaHandlers.Remove(emitter);
+            ambientGainFormulaHandlers.Remove(emitter);
         }
 
-        private GCHandle _gainFormulaHandle;
-        private GCHandle _ambientGainFormulaHandle;
+        // Native validates a new formula by invoking it, so its handler is registered first and the previous one restored if native rejects it. A cleared formula keeps its handler until the emitter is destroyed, as the raytracing threads may still be invoking it
+        void SetGainFormula(CallbackTable<GainFormulaFunc> handlers, GainFormulaFunc value, Func<IntPtr, GainFormulaDelegate, VAResult> set, GainFormulaDelegate trampoline)
+        {
+            if (value == null)
+            {
+                set(native, null).ThrowIfError();
+                return;
+            }
+
+            var previous = handlers.Get(native);
+            handlers.Set(native, value);
+
+            try
+            {
+                set(native, trampoline).ThrowIfError();
+            }
+            catch
+            {
+                handlers.Set(native, previous);
+                throw;
+            }
+        }
 
         /// <summary>This callback is invoked when this emitter has cast its reverb and ambient rays for the first time.</summary>
         public Action OnRaytracingComplete
@@ -664,7 +704,7 @@ namespace vaudionativewrapper.managed
 
         /// <summary>
         /// This callback is invoked once this emitter has been removed from the World and the raytracing threads no longer read it.<br/>
-        /// It's invoked inside World.Update or World.Wait once the next raytracing results are handled, inside World.RemoveEmitter if no raytracing results are pending, or inside World.Dispose. If it casts reverb rays and AffectsGroupedEAX is true, removal itself waits until its reverb tail finishes playing, and during that time PendingRemoval is set to true.<br/>
+        /// It's invoked inside World.Update or World.Wait once the next raytracing results are handled, inside World.RemoveEmitter if no raytracing results are pending, or inside World.Dispose for every emitter still in the world (including one waiting for its reverb tail). Only add it to another world once this has been invoked. If it casts reverb rays and AffectsGroupedReverb is true, removal itself waits until its reverb tail finishes playing, and during that time PendingRemoval is set to true.<br/>
         /// The callback is cleared once invoked. If the emitter is re-added to the same world before then, it isn't invoked, and is kept for the next removal.
         /// </summary>
         public Action OnRemoved
@@ -678,48 +718,30 @@ namespace vaudionativewrapper.managed
             set => EmitterBindings.SetVisualisationCallback(native, visualisationHandlers.Set(native, value) ? visualisationNative : null).ThrowIfError();
         }
 
-        /// <remarks>Not supported on Unity's IL2CPP backend yet, as the native formula isn't passed the emitter</remarks>
-        public Func<bool, int, int, int, float, float, float> GainFormula
+        /// <summary>
+        /// A custom formula that calculates how muffled this emitter is, relative to another emitter.<br/>
+        /// This is invoked for both low-frequency and high-frequency energy and the values it returns are stored in the other emitter's low pass filter, accessed via GetTargetFilter.<br/>
+        /// Set to null to use the default formula.<br/>
+        /// This formula is invoked on background threads. Do not attempt to access data from the main thread within this function.<br/>
+        /// Parameters: (bool lowFrequency, int occlusionRayCount, int permeationRayCount, int permeationBounceCount, float occlusionEnergy, float permeationEnergy)<br/>
+        /// Returns: float between 0.0f and 1.0f (inclusive)
+        /// </summary>
+        public GainFormulaFunc GainFormula
         {
-            set
-            {
-                if (_gainFormulaHandle.IsAllocated)
-                    _gainFormulaHandle.Free();
-
-                if (value != null)
-                {
-                    GainFormulaDelegate callback = (lf, ocRay, permRay, permBounce, ocEnergy, permEnergy) =>
-                        value(lf, ocRay, permRay, permBounce, ocEnergy, permEnergy);
-                    _gainFormulaHandle = GCHandle.Alloc(callback);
-                    EmitterBindings.SetGainFormula(native, Marshal.GetFunctionPointerForDelegate(callback)).ThrowIfError();
-                }
-                else
-                {
-                    EmitterBindings.SetGainFormula(native, IntPtr.Zero).ThrowIfError();
-                }
-            }
+            set => SetGainFormula(gainFormulaHandlers, value, EmitterBindings.SetGainFormula, gainFormulaNative);
         }
 
-        /// <remarks>Not supported on Unity's IL2CPP backend yet, as the native formula isn't passed the emitter</remarks>
-        public Func<bool, int, int, int, float, float, float> AmbientGainFormula
+        /// <summary>
+        /// A custom formula that calculates how muffled ambience is relative to this emitter.<br/>
+        /// This is invoked for both low-frequency and high-frequency energy and the values it returns are stored in this emitter's AmbientFilter.<br/>
+        /// Set to null to use the default formula.<br/>
+        /// This formula is invoked on the main thread.<br/>
+        /// Parameters: (bool lowFrequency, int ambientOcclusionRayCount, int ambientPermeationRayCount, int ambientPermeationBounceCount, float ambientOcclusionEnergy, float ambientPermeationEnergy)<br/>
+        /// Returns: float between 0.0f and 1.0f (inclusive)
+        /// </summary>
+        public GainFormulaFunc AmbientGainFormula
         {
-            set
-            {
-                if (_ambientGainFormulaHandle.IsAllocated)
-                    _ambientGainFormulaHandle.Free();
-
-                if (value != null)
-                {
-                    GainFormulaDelegate callback = (lf, ocRay, permRay, permBounce, ocEnergy, permEnergy) =>
-                        value(lf, ocRay, permRay, permBounce, ocEnergy, permEnergy);
-                    _ambientGainFormulaHandle = GCHandle.Alloc(callback);
-                    EmitterBindings.SetAmbientGainFormula(native, Marshal.GetFunctionPointerForDelegate(callback)).ThrowIfError();
-                }
-                else
-                {
-                    EmitterBindings.SetAmbientGainFormula(native, IntPtr.Zero).ThrowIfError();
-                }
-            }
+            set => SetGainFormula(ambientGainFormulaHandlers, value, EmitterBindings.SetAmbientGainFormula, ambientGainFormulaNative);
         }
 
         /// <summary>A custom log callback. Defaults to Console.WriteLine()</summary>

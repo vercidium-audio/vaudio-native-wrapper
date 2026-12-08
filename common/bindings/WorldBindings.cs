@@ -81,10 +81,10 @@ namespace vaudionativewrapper
         [DllImport(Constants.DLL_NAME, CallingConvention = CallingConvention.Cdecl, EntryPoint = "vaWorldSetMaximumBounds")]
         public static extern VAResult SetMaximumBounds(IntPtr world, Vector maxBounds);
 
-        [DllImport(Constants.DLL_NAME, CallingConvention = CallingConvention.Cdecl, EntryPoint = "vaWorldGetGroupedEAX")]
-        public static extern unsafe EAXReverb** GetGroupedEAX(IntPtr world);
-        [DllImport(Constants.DLL_NAME, CallingConvention = CallingConvention.Cdecl, EntryPoint = "vaWorldGetGroupedEAXCount")]
-        public static extern int GetCurrentGroupedEAXCount(IntPtr world);
+        [DllImport(Constants.DLL_NAME, CallingConvention = CallingConvention.Cdecl, EntryPoint = "vaWorldGetGroupedReverb")]
+        public static extern unsafe Reverb** GetGroupedReverb(IntPtr world);
+        [DllImport(Constants.DLL_NAME, CallingConvention = CallingConvention.Cdecl, EntryPoint = "vaWorldGetGroupedReverbCount")]
+        public static extern int GetCurrentGroupedReverbCount(IntPtr world);
 
         [DllImport(Constants.DLL_NAME, CallingConvention = CallingConvention.Cdecl, EntryPoint = "vaWorldCreateMaterial")]
         public static extern VAResult CreateMaterial(IntPtr world, int materialId);
@@ -127,10 +127,10 @@ namespace vaudionativewrapper
         [DllImport(Constants.DLL_NAME, CallingConvention = CallingConvention.Cdecl, EntryPoint = "vaWorldSetMaterialColor")]
         public static extern VAResult SetMaterialColor(IntPtr world, int materialId, Color color);
 
-        [DllImport(Constants.DLL_NAME, CallingConvention = CallingConvention.Cdecl, EntryPoint = "vaWorldGetMaximumGroupedEAXCount")]
-        public static extern int GetMaximumGroupedEAXCount(IntPtr world);
-        [DllImport(Constants.DLL_NAME, CallingConvention = CallingConvention.Cdecl, EntryPoint = "vaWorldSetMaximumGroupedEAXCount")]
-        public static extern VAResult SetMaximumGroupedEAXCount(IntPtr world, int value);
+        [DllImport(Constants.DLL_NAME, CallingConvention = CallingConvention.Cdecl, EntryPoint = "vaWorldGetMaximumGroupedReverbCount")]
+        public static extern int GetMaximumGroupedReverbCount(IntPtr world);
+        [DllImport(Constants.DLL_NAME, CallingConvention = CallingConvention.Cdecl, EntryPoint = "vaWorldSetMaximumGroupedReverbCount")]
+        public static extern VAResult SetMaximumGroupedReverbCount(IntPtr world, int value);
 
         [DllImport(Constants.DLL_NAME, CallingConvention = CallingConvention.Cdecl, EntryPoint = "vaWorldGetOcclusionRaysLoseEnergyFromWorldBounds")]
         [return: MarshalAs(UnmanagedType.U1)]
@@ -180,12 +180,12 @@ namespace vaudionativewrapper
         [DllImport(Constants.DLL_NAME, CallingConvention = CallingConvention.Cdecl, EntryPoint = "vaWorldSetAirAbsorptionPressure")]
         public static extern VAResult SetAirAbsorptionPressure(IntPtr world, float value);
         [DllImport(Constants.DLL_NAME, CallingConvention = CallingConvention.Cdecl, EntryPoint = "vaWorldSetAirAbsorptionCustomFormulaLF")]
-        public static extern VAResult SetAirAbsorptionCustomFormulaLF(IntPtr world, IntPtr formula);
+        public static extern VAResult SetAirAbsorptionCustomFormulaLF(IntPtr world, AirAbsorptionFormulaDelegate formula, IntPtr userData);
         [DllImport(Constants.DLL_NAME, CallingConvention = CallingConvention.Cdecl, EntryPoint = "vaWorldSetAirAbsorptionCustomFormulaHF")]
-        public static extern VAResult SetAirAbsorptionCustomFormulaHF(IntPtr world, IntPtr formula);
+        public static extern VAResult SetAirAbsorptionCustomFormulaHF(IntPtr world, AirAbsorptionFormulaDelegate formula, IntPtr userData);
 
-        [DllImport(Constants.DLL_NAME, CallingConvention = CallingConvention.Cdecl, EntryPoint = "vaWorldSetCustomEAXFormulas")]
-        public static extern unsafe VAResult SetCustomEAXFormulas(IntPtr world, CustomEAXFormulas* formulas);
+        [DllImport(Constants.DLL_NAME, CallingConvention = CallingConvention.Cdecl, EntryPoint = "vaWorldSetCustomReverbFormulas")]
+        public static extern unsafe VAResult SetCustomReverbFormulas(IntPtr world, CustomReverbFormulas* formulas);
 
         [DllImport(Constants.DLL_NAME, CallingConvention = CallingConvention.Cdecl, EntryPoint = "vaWorldSetEmittersOutsideTheWorldAreMuffled")]
         public static extern VAResult SetEmittersOutsideTheWorldAreMuffled(IntPtr ctx, bool value);

@@ -20,6 +20,18 @@ namespace vaudionativewrapper.managed
             mesh = new Mesh(MeshPrimitiveBindings.GetMesh(native));
         }
 
+        /// <summary>Create a mesh primitive from a list of vertices, with a material per triangle</summary>
+        public MeshPrimitive(MaterialType material, List<Vector> vertices, List<MaterialType> triangleMaterials, Vector minBounds, Vector maxBounds, Matrix transform) : this(material, vertices.ToArray(), triangleMaterials.ToArray(), minBounds, maxBounds, transform) { }
+
+        /// <summary>Create a mesh primitive from an array or span of vertices, with a material per triangle</summary>
+        public MeshPrimitive(MaterialType material, ReadOnlySpan<Vector> vertices, ReadOnlySpan<MaterialType> triangleMaterials, Vector minBounds, Vector maxBounds, Matrix transform)
+        {
+            Mesh.CheckTriangleMaterialCount(vertices.Length, triangleMaterials.Length);
+            MeshPrimitiveBindings.CreateWithMaterials(material, in MemoryMarshal.GetReference(vertices), in MemoryMarshal.GetReference(triangleMaterials), vertices.Length, minBounds, maxBounds, ref transform, out native).ThrowIfError();
+            owns = true;
+            mesh = new Mesh(MeshPrimitiveBindings.GetMesh(native));
+        }
+
         /// <summary>Create a mesh primitive that shares geometry with a Mesh. The BVH is built once in the Mesh and reused by every instance.</summary>
         public MeshPrimitive(MaterialType material, Mesh mesh, Matrix transform)
         {
@@ -33,6 +45,13 @@ namespace vaudionativewrapper.managed
 
         /// <summary>The underlying mesh used by this primitive.</summary>
         public Mesh mesh { get; }
+
+        /// <summary>The material used for permeating through this primitive's mesh's interior. Changing this will affect every primitive that uses the same underlying <see cref="Mesh">. Set to MaterialType.Air (default) to use each MeshPrimitive's material</summary>
+        public MaterialType permeationMaterial
+        {
+            get => MeshPrimitiveBindings.GetPermeationMaterial(native);
+            set => MeshPrimitiveBindings.SetPermeationMaterial(native, value).ThrowIfError();
+        }
 
         /// <summary>Can contain scale, rotation and translation components</summary>
         public Matrix transform
