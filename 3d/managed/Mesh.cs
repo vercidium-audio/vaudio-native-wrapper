@@ -47,6 +47,26 @@ namespace vaudionativewrapper.managed
                 throw new ArgumentException($"Expected one material per triangle ({vertexCount / 3}), got {materialCount}");
         }
 
+        /// <summary>Build the BVH for a list of vertices ahead of time, to be cached and passed to SetBVHData later. This can be called from any thread.</summary>
+        public static byte[] CreateBVHData(ReadOnlySpan<Vector> vertices)
+        {
+            MeshBindings.CreateBVHData(in MemoryMarshal.GetReference(vertices), vertices.Length, out var data).ThrowIfError();
+
+            try
+            {
+                var result = new byte[data.size];
+                Marshal.Copy(data.data, result, 0, data.size);
+                return result;
+            }
+            finally
+            {
+                MeshBindings.FreeBVHData(ref data);
+            }
+        }
+
+        /// <summary>Set data from CreateBVHData to prevent building the BVH again from scratch. This reduces preparation thread time when adding new meshes to a World. Must be called before a MeshPrimitive that uses this mesh is added to a World. The data is copied internally, so you can free it after calling this function.</summary>
+        public void SetBVHData(ReadOnlySpan<byte> data) => MeshBindings.SetBVHData(native, in MemoryMarshal.GetReference(data), data.Length).ThrowIfError();
+
         /// <summary>The material used for permeating through this mesh's interior, for every MeshPrimitive using it. Set to MaterialType.Air (default) to use each MeshPrimitive's material. Flat transmission always uses the material of the triangle that was hit</summary>
         public MaterialType permeationMaterial
         {
